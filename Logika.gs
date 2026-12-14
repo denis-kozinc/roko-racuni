@@ -328,13 +328,24 @@ function shraniInIzvozi() {
     ui.alert('⚠ Številke računa "' + stevilkaStr + '" ni bilo mogoče povečati — vpiši naslednjo ročno.');
   }
 
-  // Obvesti uporabnika in odpri Drive mapo v novem zavihku
+  // Obvesti uporabnika z oknom, v katerem je povezava do Drive mape z računi
+  // (povezavo klikne uporabnik, zato je brskalnik ne blokira kot pojavno okno)
   if (rezultat.uspeh) {
-    ui.alert('✓ Račun ' + stevilka + ' shranjen!');
     var html = HtmlService.createHtmlOutput(
-      '<script>window.open("' + rezultat.mapaUrl + '");google.script.host.close();</script>'
-    );
-    SpreadsheetApp.getUi().showModalDialog(html, 'Odpiranje mape...');
+      '<div style="font-family:Arial,sans-serif;font-size:14px;">' +
+        '<p>✓ Račun <b>' + String(stevilka).replace(/[<>&"]/g, '') + '</b> je shranjen v knjigo in kot PDF v mapo Računi.</p>' +
+        '<p style="margin-top:20px;">' +
+          '<a href="' + rezultat.mapaUrl + '" target="_blank" onclick="setTimeout(function(){google.script.host.close();},300)" ' +
+            'style="background:#1a73e8;color:#fff;padding:8px 16px;border-radius:4px;text-decoration:none;">' +
+            'Odpri mapo z računi</a>' +
+          '&nbsp;&nbsp;' +
+          '<button onclick="google.script.host.close()" ' +
+            'style="padding:7px 16px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;">' +
+            'Zapri</button>' +
+        '</p>' +
+      '</div>'
+    ).setWidth(420).setHeight(140);
+    ui.showModalDialog(html, 'Račun shranjen');
   } else {
     ui.alert('✓ Račun ' + stevilka + ' shranjen v knjigo.\n⚠ PDF izvoz ni uspel.');
   }
