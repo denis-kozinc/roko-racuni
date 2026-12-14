@@ -26,7 +26,7 @@ var REF = {
   idDdv:       'K13',  // ID DDV kupca — izpolni isciKupca()
 
   // Številka računa
-  stevilka:    'J15',  // format LLXX (npr. 2601) — plain text celica!
+  stevilka:    'J15',  // format LLXX (npr. 2601) ali Z-LLXX (npr. 1-2601) — plain text celica!
 
   // Postavke (vrstice 18-36)
   vrstica1:    18,
@@ -301,7 +301,7 @@ function shraniInIzvozi() {
 
   // Zapiši vrstico v knjigo računov (stolpci B-G = 2-7, podatki od vrstice 5)
   var novaVrstica = Math.max(knjiga.getLastRow() + 1, 5);
-  knjiga.getRange(novaVrstica, 2).setValue(stevilka);
+  knjiga.getRange(novaVrstica, 2).setNumberFormat('@').setValue(String(stevilka));  // plain text, da Sheets 1-2601 ne pretvori v datum
   knjiga.getRange(novaVrstica, 3).setValue(datum);
   knjiga.getRange(novaVrstica, 4).setValue(sifra);
   knjiga.getRange(novaVrstica, 5).setValue(kupec);
@@ -312,12 +312,21 @@ function shraniInIzvozi() {
   // Izvozi PDF (počisti zelena polja, izvozi, vrni barve)
   var rezultat = izvozPdf(ss, racun, stevilka, kupec);
 
-  // Poveča številko računa za 1 (format LLXX → LL(XX+1))
-  var stevilkaStr = stevilka.toString();
-  var leto        = stevilkaStr.slice(0, 2);
-  var zap         = parseInt(stevilkaStr.slice(2)) || 0;
-  var nova        = leto + String(zap + 1).padStart(2, '0');
-  racun.getRange(REF.stevilka).setValue(nova);
+  // Poveča številko računa za 1.
+  // Podprta formata: LLXX (npr. 2601) in Z-LLXX (npr. 1-2601, kjer je Z vir računa).
+  // Vse pred zadnjim blokom števk (npr. "1-") ostane nespremenjeno,
+  // LL sta prvi dve števki zadnjega bloka, XX je preostanek (lahko > 99).
+  var stevilkaStr = String(stevilka).trim();
+  var deli        = stevilkaStr.match(/^(.*?)(\d{2})(\d+)$/);
+  if (deli) {
+    var predpona = deli[1];   // npr. "1-" ali ""
+    var leto     = deli[2];   // npr. "26"
+    var zap      = parseInt(deli[3], 10);
+    var nova     = predpona + leto + String(zap + 1).padStart(2, '0');
+    racun.getRange(REF.stevilka).setValue(nova);
+  } else {
+    ui.alert('⚠ Številke računa "' + stevilkaStr + '" ni bilo mogoče povečati — vpiši naslednjo ročno.');
+  }
 
   // Obvesti uporabnika in odpri Drive mapo v novem zavihku
   if (rezultat.uspeh) {

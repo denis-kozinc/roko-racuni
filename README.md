@@ -18,7 +18,7 @@ Projekt je nastal kot migracija obstoječega Excel/VBA sistema v Google Sheets z
 ## Funkcionalnosti
 
 - **Šifrant kupcev** — baza kupcev z vnosnim obrazcem, avtomatskim predlogom naslednje šifre in prenosom podatkov na račun
-- **Izdajanje računov** — iskanje kupca po šifri, avtomatski izračun vrednosti postavk in seštevkov (formule), avtomatsko oštevilčenje v formatu LLXX (leto + zaporedna)
+- **Izdajanje računov** — iskanje kupca po šifri, avtomatski izračun vrednosti postavk in seštevkov (formule), avtomatsko oštevilčenje v formatu LLXX ali Z-LLXX (Z = vir računa, LL = leto, XX = zaporedna)
 - **Valuta** — izračun roka plačila +30 ali +90 dni od datuma računa
 - **PDF izvoz** — izvoz lista Račun kot PDF v Google Drive mapo "Računi", z avtomatskim odstranjevanjem vnosnih ozadij pred izvozom in obnovo po njem
 - **Knjiga računov** — avtomatski vpis ob vsakem shranjenem računu, iskanje po vseh stolpcih, filtriranje vrstic
