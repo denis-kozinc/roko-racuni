@@ -48,6 +48,18 @@ var REF = {
 
 
 // ============================================================
+// MAPA ZA PDF RAČUNE
+// ID skupne Drive mape, kamor se shranjujejo PDF računi
+// (iz naslova mape: drive.google.com/drive/folders/<ID>).
+// Z ID-jem vsi uporabniki shranjujejo v isto mapo, ne vsak v svojo.
+// Uporabnik mora imeti do mape pravico Urednik.
+// Če je prazno, se uporabi mapa "Računi" v Mojem disku uporabnika.
+// ============================================================
+
+var MAPA_RACUNI_ID = '';
+
+
+// ============================================================
 // KONSTANTE — šifrant
 // ============================================================
 
@@ -347,7 +359,9 @@ function shraniInIzvozi() {
     ).setWidth(420).setHeight(140);
     ui.showModalDialog(html, 'Račun shranjen');
   } else {
-    ui.alert('✓ Račun ' + stevilka + ' shranjen v knjigo.\n⚠ PDF izvoz ni uspel.');
+    ui.alert('✓ Račun ' + stevilka + ' shranjen v knjigo.\n⚠ PDF izvoz ni uspel.' +
+      (rezultat.napaka ? '\n\nNapaka: ' + rezultat.napaka +
+        '\nPreveri, ali ima ta Google račun pravico Urednik do mape Računi.' : ''));
   }
 }
 
@@ -365,7 +379,9 @@ function izvozPdf(ss, racun, stevilka, kupec) {
   var zeleni = ['D9', 'K9', 'K11', 'K12', 'J15', 'C18:I36'];
 
   try {
-    var mapa = najdiAliUstvari('Računi', DriveApp.getRootFolder());
+    var mapa = MAPA_RACUNI_ID
+      ? DriveApp.getFolderById(MAPA_RACUNI_ID)
+      : najdiAliUstvari('Računi', DriveApp.getRootFolder());
 
     // Začasno odstrani zelena ozadja
     zeleni.forEach(function(r) { racun.getRange(r).setBackground(null); });
@@ -398,7 +414,7 @@ function izvozPdf(ss, racun, stevilka, kupec) {
       zeleni.forEach(function(r) { racun.getRange(r).setBackground('#ccffcc'); });
     } catch(e2) {}
     Logger.log('PDF napaka: ' + e.toString());
-    return { uspeh: false, mapaUrl: null };
+    return { uspeh: false, mapaUrl: null, napaka: e.message };
   }
 }
 
